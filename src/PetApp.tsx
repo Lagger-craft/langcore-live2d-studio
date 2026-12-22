@@ -55,6 +55,14 @@ import {
 import { useStudioRenderLoop } from './hooks/useStudioRenderLoop';
 import { hasLiveVideoTrack, inspectForegroundWebcamState } from './hooks/webcamRecovery';
 import { useI18n } from './i18n/translations';
+import { PetBackgroundMenu } from './components/PetBackgroundMenu';
+import {
+  petBackgroundLayer,
+  readStoredPetBackground,
+  writeStoredPetBackground,
+  type PetBackgroundChoice,
+} from './petBackground';
+import { WALLPAPERS } from './wallpapers';
 
 const DEFAULT_PHYSICS: PhysicsConfig = {
   enabled: true,
@@ -101,6 +109,21 @@ const IDLE_TELEMETRY: TrackingTelemetry = {
   eyeBlinkR: 0,
 };
 
+/**
+ * The pet page in a plain browser: no Electron bridge and no Nova injection.
+ * It is the only surface where this page owns its context menu and paints its
+ * own background; Electron keeps its native menu and transparent overlay, and
+ * Nova keeps the menu its injected script posts over the IPC bridge.
+ */
+const IS_BROWSER_PET = typeof window !== 'undefined' && !window.petAPI;
+
+/** Nova injects `__novaSetWallpaper`; while it exists Nova owns the right-click. */
+function novaOwnsContextMenu(): boolean {
+  return (
+    typeof (window as Window & { __novaSetWallpaper?: unknown }).__novaSetWallpaper === 'function'
+  );
+}
+
 function getInitialCharacterId(): string {
   const param = new URLSearchParams(window.location.search).get('character');
   const matched = findCharacterPack(param ?? undefined);
@@ -125,7 +148,7 @@ function pointInElement(el: HTMLElement | null, x: number, y: number, pad = 6): 
 }
 
 export function PetApp() {
-  const { locale, t } = useI18n();
+  const { locale, t, getBgLabel } = useI18n();
 
   const defaultCharacters = useMemo<PetCharacterOption[]>(
     () =>
@@ -154,6 +177,10 @@ export function PetApp() {
   const [hovered, setHovered] = useState(false);
   const [loading, setLoading] = useState(true);
   const [contextRestoreTick, setContextRestoreTick] = useState(0);
+  const [backgroundChoice, setBackgroundChoice] = useState<PetBackgroundChoice | null>(() =>
+    IS_BROWSER_PET ? readStoredPetBackground(WALLPAPERS.map((wallpaper) => wallpaper.id)) : null
+  );
+  const [backgroundMenu, setBackgroundMenu] = useState<{ x: number; y: number } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -1176,6 +1203,13 @@ export function PetApp() {
       return;
     }
     if (clickThroughLockedRef.current) return;
+    if (IS_BROWSER_PET) {
+      // In a browser this page owns the right-click, unless Nova's injected
+      // script is the one that must open the menu.
+      if (novaOwnsContextMenu()) return;
+      setBackgroundMenu({ x: e.clientX, y: e.clientY });
+      return;
+    }
     if (!rendererRef.current?.isOpaqueAtClientPoint(e.clientX, e.clientY, 12)) return;
     window.petAPI?.showContextMenu();
   };
@@ -1214,6 +1248,11 @@ export function PetApp() {
 
   const showResizeGrip = hovered && !clickThroughLocked && !loading;
   const badgeText = ctrlUnlockReady ? 'Ctrl + 左键 解锁穿透' : petToast;
+  const backgroundLayer = IS_BROWSER_PET
+    ? petBackgroundLayer(backgroundChoice, (id) =>
+        WALLPAPERS.find((wallpaper) => wallpaper.id === id)?.url ?? null
+      )
+    : null;
 
   return (
     <div
@@ -1232,8 +1271,30 @@ export function PetApp() {
       onContextMenu={handleStageContextMenu}
       onWheel={handleStageWheel}
     >
+      {backgroundLayer && (
+        <div
+          aria-hidden
+          className={`absolute inset-0 -z-10 ${backgroundLayer.className ?? ''}`}
+          style={backgroundLayer.style}
+        />
+      )}
       <video ref={videoRef} playsInline muted className="hidden" />
       <canvas ref={canvasRef} className="w-full h-full block bg-transparent" />
+      {IS_BROWSER_PET && backgroundMenu && (
+        <PetBackgroundMenu
+          position={backgroundMenu}
+          choice={backgroundChoice}
+          ariaLabel={t.switchBg}
+          uploadLabel={t.uploadBg}
+          getBgLabel={getBgLabel}
+          onClose={() => setBackgroundMenu(null)}
+          onSelect={(next) => {
+            setBackgroundChoice(next);
+            writeStoredPetBackground(next);
+            setBackgroundMenu(null);
+          }}
+        />
+      )}
 
       {/* Minimal non-interactive status badge (Ctrl-unlock readiness or 1.5s toast) */}
       {badgeText && (
