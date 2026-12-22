@@ -72,6 +72,7 @@ export interface TranslationDict {
   bgRestore: string;
   switchBg: string;
   uploadBg: string;
+  wallpapers: string;
   holoCardMode: string;
   holoCardModeTooltip: string;
   holoModeFlat: string;
@@ -478,6 +479,7 @@ const ZH_CN: TranslationDict = {
   },
   bgRestore: '恢复原背景',
   uploadBg: '上传背景',
+  wallpapers: '壁纸',
   switchBg: '切换背景',
   holoCardMode: '全息卡',
   holoCardModeTooltip: '切换 2.5D Live2D 全息立体卡模式',
@@ -950,6 +952,7 @@ const ZH_TW: TranslationDict = {
   },
   bgRestore: '恢復原背景',
   uploadBg: '上傳背景',
+  wallpapers: '桌布',
   switchBg: '切換背景',
   holoCardMode: '全息卡',
   holoCardModeTooltip: '切換 2.5D Live2D 全息立體卡模式',
@@ -1422,6 +1425,7 @@ const EN: TranslationDict = {
   },
   bgRestore: 'Restore previous background',
   uploadBg: 'Upload background',
+  wallpapers: 'Wallpapers',
   switchBg: 'Background',
   holoCardMode: 'Holo Card',
   holoCardModeTooltip: 'Toggle 2.5D Live2D Holographic Card mode',
@@ -1894,6 +1898,7 @@ const JA: TranslationDict = {
   },
   bgRestore: '元の背景に戻す',
   uploadBg: '背景をアップロード',
+  wallpapers: '壁紙',
   switchBg: '背景切替',
   holoCardMode: 'ホロカード',
   holoCardModeTooltip: '2.5D Live2D ホログラムカードモード切替',
@@ -2366,6 +2371,7 @@ const KO: TranslationDict = {
   },
   bgRestore: '원래 배경으로 되돌리기',
   uploadBg: '배경 업로드',
+  wallpapers: '배경화면',
   switchBg: '배경 전환',
   holoCardMode: '홀로 카드',
   holoCardModeTooltip: '2.5D Live2D 홀로그램 카드 모드 전환',

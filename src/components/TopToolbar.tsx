@@ -28,6 +28,7 @@ import type { Md3Backdrop } from '../stage/md3Backdrops';
 import { STAGE_COPY } from '../stage/stageI18n';
 import { ACCESSORY_COPY } from '../accessories/accessoryI18n';
 import { OptionMenu, type MusicChoice } from './OptionMenu';
+import { WALLPAPERS, type StudioWallpaper } from '../wallpapers';
 import { SAR_CARD_COPY } from '../sarCard/sarCardI18n';
 import { useStudioExtras } from './studioI18nExtras';
 
@@ -40,6 +41,9 @@ interface TopToolbarProps {
   backgroundStyle: RenderOptions['backgroundStyle'];
   stageThemeLabel?: string;
   hasCustomBackground?: boolean;
+  /** Gallery wallpaper applied right now, or null (blob uploads don't match). */
+  selectedWallpaperId?: string | null;
+  onSelectWallpaper?: (wallpaper: StudioWallpaper) => void;
   /** The MD3 baseline backdrop on stage right now, or null when another background is showing. */
   md3Backdrop?: Md3Backdrop | null;
   onSelectMd3Background?: (id: string) => void;
@@ -183,6 +187,8 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
     backgroundStyle,
     stageThemeLabel,
     hasCustomBackground = false,
+    selectedWallpaperId = null,
+    onSelectWallpaper,
     md3Backdrop = null,
     onSelectMd3Background,
     onRestoreBackground,
@@ -229,6 +235,15 @@ export const TopToolbar: React.FC<TopToolbarProps> = React.memo(
             active: !stageThemeLabel && backgroundStyle === 'image',
             onSelect: () => onChangeRenderOptions({ backgroundStyle: 'image' }),
           }]
+        : []),
+      ...(onSelectWallpaper
+        ? WALLPAPERS.map((wallpaper) => ({
+            id: `wallpaper-${wallpaper.id}`,
+            label: wallpaper.label,
+            image: wallpaper.url,
+            active: !stageThemeLabel && backgroundStyle === 'image' && selectedWallpaperId === wallpaper.id,
+            onSelect: () => onSelectWallpaper(wallpaper),
+          }))
         : []),
       {
         id: 'upload',

@@ -8,6 +8,8 @@ export interface OptionMenuItem {
   label: string;
   active?: boolean;
   swatch?: string;
+  /** Small thumbnail image (used by the wallpaper gallery items). */
+  image?: string;
   onSelect: () => void;
 }
 
@@ -152,6 +154,10 @@ export const OptionMenu: React.FC<OptionMenuProps> = ({
               {item.swatch && (
                 <span aria-hidden className="size-4 rounded-full border border-[var(--md-sys-color-outline-variant)]"
                   style={{ backgroundColor: item.swatch }} />
+              )}
+              {item.image && (
+                <span aria-hidden className="size-4 shrink-0 rounded-md border border-[var(--md-sys-color-outline-variant)] bg-cover bg-center"
+                  style={{ backgroundImage: `url(${item.image})` }} />
               )}
               <span className="flex-1 text-start">{item.label}</span>
               {item.swatch && <span className="text-[11px] font-mono-num text-[var(--md-sys-color-on-surface-variant)]">{item.swatch}</span>}

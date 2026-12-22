@@ -56,6 +56,8 @@ import {
   unregisterRemoteCharacterPacks,
 } from './characters/registry';
 import { loadCharacterRigWithFallback } from './characters/remoteRigLoader';
+import { WALLPAPERS, findWallpaperById, type StudioWallpaper } from './wallpapers';
+import { readStoredWallpaper, writeStoredWallpaperId } from './wallpapers/wallpaperStore';
 import { resolveCharacterSelection } from './characters/selection';
 import { countWornOutfitAccessories, resolveOutfitAccessoryIds } from './characters/outfitAccessories';
 import {
@@ -628,6 +630,10 @@ export function App() {
   const [iphoneConnecting, setIphoneConnecting] = useState<boolean>(false);
   const [activeExpressionId, setActiveExpressionId] = useState<string>('default');
   const [activeVowelId, setActiveVowelId] = useState<VowelPreset['id'] | null>('REST');
+  // Persisted gallery-wallpaper selection; a URL `bg=` param keeps precedence.
+  const initialWallpaperRef = useLazyRef(() =>
+    initialQueryRef.current.obsMode ? null : readStoredWallpaper(WALLPAPERS)
+  );
   const [renderOptions, setRenderOptions] = useState<RenderOptions>(() => ({
     showMeshWireframe: false,
     showPivots: false,
@@ -635,7 +641,9 @@ export function App() {
     head9AxisEnabled: true,
     backgroundStyle: initialQueryRef.current.obsMode
       ? 'transparent'
-      : initialQueryRef.current.backgroundStyle ?? 'studio',
+      : initialQueryRef.current.backgroundStyle
+        ?? (initialWallpaperRef.current ? 'image' : 'studio'),
+    backgroundImageUrl: initialQueryRef.current.backgroundStyle ? undefined : initialWallpaperRef.current?.url,
     backgroundColorId: initialQueryRef.current.backgroundColorId,
     zoom: initialQueryRef.current.zoom ?? homeView().zoom,
     panX: initialQueryRef.current.panX ?? 0,
@@ -762,6 +770,11 @@ export function App() {
   const [packageError, setPackageError] = useState<{ spec: string; detail?: string } | null>(null);
   const [activeStageTheme, setActiveStageTheme] = useState<DeclarativeStageTheme | null>(null);
   const visibleStageTheme = renderOptions.backgroundStyle === 'md3' ? null : activeStageTheme;
+  const selectedWallpaper = findWallpaperById(
+    renderOptions.backgroundStyle === 'image'
+      ? WALLPAPERS.find((w) => w.url === renderOptions.backgroundImageUrl)?.id ?? null
+      : null,
+  );
   const stageThemeLabel = visibleStageTheme
     ? resolveLocalizedText(visibleStageTheme.label, visibleStageTheme.labels, locale)
     : undefined;
@@ -2661,9 +2674,18 @@ export function App() {
       backgroundAbortRef.current = null;
       pendingStageTheme.current = null;
       setActiveStageTheme(null);
+      // Only gallery wallpapers persist; any other explicit choice drops it.
+      const isGalleryWallpaper = patch.backgroundImageUrl != null
+        && WALLPAPERS.some((w) => w.url === patch.backgroundImageUrl);
+      if (!isGalleryWallpaper) writeStoredWallpaperId(null);
     }
     setRenderOptions((prev) => ({ ...prev, ...patch }));
   }, []);
+
+  const handleSelectWallpaper = useCallback((wallpaper: StudioWallpaper) => {
+    writeStoredWallpaperId(wallpaper.id);
+    handleChangeRenderOptions({ backgroundStyle: 'image', backgroundImageUrl: wallpaper.url });
+  }, [handleChangeRenderOptions]);
 
   const handleToggleHead9Axis = useCallback(() => {
     setRenderOptions((prev) => ({ ...prev, head9AxisEnabled: !(prev.head9AxisEnabled ?? true) }));
@@ -5234,7 +5256,9 @@ export function App() {
             onOpenTools={handleOpenTools}
             backgroundStyle={renderOptions.backgroundStyle}
             stageThemeLabel={stageThemeLabel}
-            hasCustomBackground={Boolean(renderOptions.backgroundImageUrl)}
+            hasCustomBackground={Boolean(renderOptions.backgroundImageUrl) && !selectedWallpaper}
+            selectedWallpaperId={selectedWallpaper?.id ?? null}
+            onSelectWallpaper={handleSelectWallpaper}
             md3Backdrop={md3Backdrop}
             onSelectMd3Background={handleSelectMd3Background}
             onRestoreBackground={handleRestoreBackground}
@@ -6238,6 +6262,8 @@ export function App() {
             castCount={stageCast.guests.length + 1} accessoryCount={wornAccessories.length}
             onRender={handleChangeRenderOptions} onColor={handleSelectMd3Background}
             onRestore={handleRestoreBackground} onUploadBackground={handlePickBackground}
+            selectedWallpaperId={selectedWallpaper?.id ?? null}
+            onSelectWallpaper={handleSelectWallpaper}
             onMusic={handleChangeMusic} onUploadMusic={handlePickMusic}
             onCast={handleToggleCastPanel} onAccessories={handleToggleAccessoryPanel}
             onShare={handleCopyShareUrl} onSnapshot={handleSnapshot}

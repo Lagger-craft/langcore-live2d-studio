@@ -11,6 +11,7 @@ import { STAGE_COPY } from '../stage/stageI18n';
 import type { Md3Backdrop } from '../stage/md3Backdrops';
 import type { RenderOptions } from '../types/live2d';
 import { Md3BackdropSelect } from './Md3BackdropSelect';
+import { WALLPAPERS, findWallpaperById, type StudioWallpaper } from '../wallpapers';
 import type { MusicChoice } from './OptionMenu';
 import {
   BilibiliLogoIcon, BILIBILI_URL, DiscordLogoIcon, DISCORD_URL, GitHubLogoIcon,
@@ -33,6 +34,9 @@ interface Props {
   onColor: (id: string) => void;
   onRestore: () => void;
   onUploadBackground: () => void;
+  /** Gallery wallpaper applied right now, or null (blob uploads don't match). */
+  selectedWallpaperId?: string | null;
+  onSelectWallpaper?: (wallpaper: StudioWallpaper) => void;
   onMusic: (choice: MusicChoice) => void;
   onUploadMusic: () => void;
   onCast: () => void;
@@ -129,6 +133,18 @@ export function StudioTools(p: Props) {
     p.onClose();
     action();
   };
+  const selectedWallpaper = findWallpaperById(p.selectedWallpaperId);
+  const handleBgSelect = (raw: string) => {
+    run(() => {
+      if (raw.startsWith('wallpaper:')) {
+        const wallpaper = findWallpaperById(raw.slice('wallpaper:'.length));
+        if (wallpaper && p.onSelectWallpaper) p.onSelectWallpaper(wallpaper);
+        return;
+      }
+      if (raw === 'upload') p.onUploadBackground();
+      else p.onRender({ backgroundStyle: raw as RenderOptions['backgroundStyle'] });
+    });
+  };
   const sources = [
     [QQ_GROUP_URL, t.qqLabel, t.qqTooltip, <QQLogoIcon />],
     [GITHUB_REPO_URL, 'GitHub', t.githubTooltip, <GitHubLogoIcon />],
@@ -144,16 +160,20 @@ export function StudioTools(p: Props) {
           <label><Layers /><span>{t.switchBg}
             <small className="block text-[var(--md-sys-color-on-surface-variant)]">{p.stageThemeLabel ?? getBgLabel(p.render.backgroundStyle)}</small>
           </span><ChevronDown />
-            <select aria-label={t.switchBg} value={p.stageThemeLabel ? 'theme' : p.render.backgroundStyle} onChange={(e) => {
-              const style = e.target.value as RenderOptions['backgroundStyle'] | 'upload';
-              run(() => style === 'upload' ? p.onUploadBackground() : p.onRender({ backgroundStyle: style }));
-            }}>
+            <select aria-label={t.switchBg} value={p.stageThemeLabel ? 'theme' : p.render.backgroundStyle} onChange={(e) => handleBgSelect(e.target.value)}>
               {p.stageThemeLabel && <option value="theme" disabled>{p.stageThemeLabel}</option>}
               {(['studio', 'dark', 'transparent', 'chroma', 'image', 'md3'] as const).map((style) => {
                 if (style === 'image' && !p.render.backgroundImageUrl) return null;
                 if (style === 'md3' && !p.backdrop) return null;
-                return <option key={style} value={style}>{getBgLabel(style)}</option>;
+                return <option key={style} value={style}>{style === 'image' && selectedWallpaper ? selectedWallpaper.label : getBgLabel(style)}</option>;
               })}
+              {p.onSelectWallpaper && WALLPAPERS.length > 0 && (
+                <optgroup label={t.wallpapers}>
+                  {WALLPAPERS.map((wallpaper) => (
+                    <option key={wallpaper.id} value={`wallpaper:${wallpaper.id}`}>{wallpaper.label}</option>
+                  ))}
+                </optgroup>
+              )}
               <option value="upload">{t.uploadBg}</option>
             </select>
           </label>
