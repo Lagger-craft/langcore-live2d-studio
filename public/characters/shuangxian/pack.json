@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "id": "shuangxian",
+  "creator": {
+    "name": "流年",
+    "url": "https://github.com/zhangsan-feng"
+  },
+  "order": 100,
+  "accent": "#8275B8",
+  "assetBase": ".",
+  "rig": "rig.json",
+  "avatar": {
+    "candidates": [
+      "avatar.png"
+    ],
+    "badgeStyle": "portrait"
+  },
+  "render": {
+    "bangsShadow": {
+      "alpha": 0.09,
+      "offsetY": 11
+    }
+  },
+  "license": "Showcase only",
+  "i18n": {
+    "zh-CN": {
+      "name": "霜弦",
+      "studioTitle": "霜弦 · Studio",
+      "tagline": "银发女剑士 · 59 层全身模型",
+      "featureHint": "Physics3 发丝与裙摆、8 套表情和 AIUEO 口型",
+      "keywords": "霜弦 银发女剑士 Live2D WebGL2"
+    },
+    "en": {
+      "name": "Shuangxian",
+      "studioTitle": "Shuangxian · Studio",
+      "tagline": "Silver-haired swordswoman · 59-part full-body model",
+      "featureHint": "Physics3 hair and skirt, expression presets and vowel shapes",
+      "keywords": "Shuangxian silver swordswoman Live2D WebGL2"
+    }
+  }
+}
