@@ -17,6 +17,7 @@ import {
   getCharacterPack,
   resolvePackCopy,
 } from './characters/registry';
+import { resolveInitialCharacter, type InitialCharacterChoice } from './petCharacter';
 import { listExpressionPresets, resolveExpressionPreset } from './characters/expressions';
 import { composePartStates, resolveEffectivePartVisibility } from './characters/partVisibility';
 import { Live2DPhysicsEngine, Live2DWebGLRenderer, parseRigManifest } from 'banana-live2d-player';
@@ -124,10 +125,12 @@ function novaOwnsContextMenu(): boolean {
   );
 }
 
-function getInitialCharacterId(): string {
-  const param = new URLSearchParams(window.location.search).get('character');
-  const matched = findCharacterPack(param ?? undefined);
-  return matched?.id ?? DEFAULT_CHARACTER_ID;
+function getInitialCharacter(): InitialCharacterChoice {
+  return resolveInitialCharacter(
+    new URLSearchParams(window.location.search).get('character'),
+    findCharacterPack,
+    DEFAULT_CHARACTER_ID
+  );
 }
 
 function charactersEqual(a: PetCharacterOption[], b: PetCharacterOption[]): boolean {
@@ -161,7 +164,8 @@ export function PetApp() {
   );
 
   const [characters, setCharacters] = useState<PetCharacterOption[]>(defaultCharacters);
-  const [characterId, setCharacterId] = useState<string>(getInitialCharacterId);
+  const [initialCharacter] = useState<InitialCharacterChoice>(getInitialCharacter);
+  const [characterId, setCharacterId] = useState<string>(initialCharacter.id);
   const [trackingMode, setTrackingMode] = useState<TrackingMode>('cursor');
   const [visible, setVisible] = useState(true);
   const [clickThroughLocked, setClickThroughLocked] = useState(false);
@@ -260,7 +264,7 @@ export function PetApp() {
     document.title = '';
   }, []);
 
-  const showPetToast = useCallback((msg: string) => {
+  const showPetToast = useCallback((msg: string, durationMs = 1500) => {
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
@@ -268,8 +272,17 @@ export function PetApp() {
     toastTimerRef.current = window.setTimeout(() => {
       toastTimerRef.current = null;
       setPetToast(null);
-    }, 1500);
+    }, durationMs);
   }, []);
+
+  /** An unknown `?character=` is reported once, not on every locale change. */
+  const unknownCharacterNotifiedRef = useRef(false);
+  useEffect(() => {
+    if (unknownCharacterNotifiedRef.current) return;
+    if (!initialCharacter.missing || initialCharacter.requested === null) return;
+    unknownCharacterNotifiedRef.current = true;
+    showPetToast(t.petUnknownCharacter.replace('{id}', initialCharacter.requested), 6000);
+  }, [initialCharacter, showPetToast, t]);
 
   const publishStatus = useCallback(
     (overrides?: {

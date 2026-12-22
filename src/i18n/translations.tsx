@@ -289,6 +289,7 @@ export interface TranslationDict {
   micRetry: string;
   toastTrackingOff: string;
   toastCalibrated: string;
+  petUnknownCharacter: string;
   toastAudioOn: string;
   toastAudioOff: string;
   toastMicDenied: string;
@@ -690,6 +691,7 @@ const ZH_CN: TranslationDict = {
   micRetry: "请检查麦克风连接和网站权限，再点音捕重试。",
   toastTrackingOff: '已关闭面捕',
   toastCalibrated: '已校准',
+  petUnknownCharacter: '未找到角色「{id}」，已显示默认角色',
   toastAudioOn: '音频口型已开启',
   toastAudioOff: '已关闭音频口型',
   toastMicDenied: '无法访问麦克风',
@@ -1163,6 +1165,7 @@ const ZH_TW: TranslationDict = {
   micRetry: "請檢查麥克風連線和網站權限，再點音捕重試。",
   toastTrackingOff: '已關閉面捕',
   toastCalibrated: '已校準',
+  petUnknownCharacter: '找不到角色「{id}」，已顯示預設角色',
   toastAudioOn: '音訊口型已開啟',
   toastAudioOff: '已關閉音訊口型',
   toastMicDenied: '無法存取麥克風',
@@ -1636,6 +1639,7 @@ const EN: TranslationDict = {
   micRetry: "Check your microphone and site permissions, then try again.",
   toastTrackingOff: 'Tracking stopped',
   toastCalibrated: 'Calibrated',
+  petUnknownCharacter: 'Character "{id}" not found — showing the default',
   toastAudioOn: 'Audio lip-sync on',
   toastAudioOff: 'Audio lip-sync off',
   toastMicDenied: 'Microphone unavailable',
@@ -2109,6 +2113,7 @@ const JA: TranslationDict = {
   micRetry: "マイクの接続とサイトの権限を確認し、再試行してください。",
   toastTrackingOff: '顔認識を停止しました',
   toastCalibrated: '基準位置を補正しました',
+  petUnknownCharacter: 'キャラクター「{id}」が見つかりません。デフォルトを表示します',
   toastAudioOn: '音声リップシンク ON',
   toastAudioOff: '音声リップシンク OFF',
   toastMicDenied: 'マイクにアクセスできません',
@@ -2582,6 +2587,7 @@ const KO: TranslationDict = {
   micRetry: "마이크 연결과 사이트 권한을 확인하고 다시 시도하세요.",
   toastTrackingOff: '트래킹 중지됨',
   toastCalibrated: '중립 보정 완료',
+  petUnknownCharacter: '캐릭터 "{id}"을(를) 찾을 수 없어 기본 캐릭터를 표시합니다',
   toastAudioOn: '음성 립싱크 켜짐',
   toastAudioOff: '음성 립싱크 꺼짐',
   toastMicDenied: '마이크 접근 불가',
